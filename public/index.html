@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Antara · Sistema del Nexo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--wood:#2B2620;--wood2:#3A322A;--wood3:#1E1A16;--parch:#F3E9D2;--parch2:#E8DBBE;--ink:#2B1D12;--soft:#6B5640;--red:#9A2A1A;--gold:#C9A24A;--blue:#3E6A8A;--green:#4E7A4A;--line:#5A4A3A}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--wood);color:var(--parch);font:16px/1.45 'EB Garamond',Georgia,serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:'Cinzel',serif;letter-spacing:.04em;margin:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- pantallas de entrada ---------- */
+.pantalla{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at top,#3A322A,#1E1A16)}
+.libro{width:min(440px,100%);background:var(--parch);color:var(--ink);border-radius:16px;border:2px solid #3B2A1A;box-shadow:0 18px 50px rgba(0,0,0,.5);padding:26px 24px}
+.libro.ancho{width:min(760px,100%)}
+.libro h1{font-size:28px;color:var(--red);text-align:center}
+.libro .lema{text-align:center;color:var(--soft);margin:4px 0 18px;font-style:italic}
+.campo{display:flex;flex-direction:column;gap:4px;margin:10px 0}
+.campo label{font-weight:600;font-size:15px}
+.campo input,.campo select,.campo textarea{min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid #8A7458;background:#FBF6EA;color:var(--ink)}
+.campo textarea{min-height:80px;resize:vertical}
+.btn{white-space:nowrap;flex:none;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid #3B2A1A;background:#3B2A1A;color:var(--parch);font-weight:600;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.sec{background:transparent;color:#3B2A1A}
+.btn.rojo{background:var(--red);border-color:var(--red);color:#fff}
+.btn.mini{min-height:36px;padding:0 12px;font-size:15px}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.full{width:100%}
+.pestanas{display:flex;background:#E2D3B3;border-radius:10px;padding:3px;gap:3px;margin-bottom:6px}
+.pestanas button{flex:1;min-height:40px;border:0;border-radius:8px;background:transparent;color:var(--soft);font-weight:600}
+.pestanas button[aria-pressed=true]{background:var(--parch);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.nota{font-size:14px;color:var(--soft);margin:8px 0 0}
+.error{color:var(--red);font-weight:600;min-height:22px;margin:6px 0 0}
+.atrs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:560px){.atrs{grid-template-columns:repeat(2,1fr)}}
+.atr{background:#FBF6EA;border:1.5px solid #CDB991;border-radius:12px;padding:10px;text-align:center}
+.atr b{display:block;font-family:'Cinzel',serif;font-size:15px}
+.atr small{display:block;color:var(--soft);font-size:12.5px;line-height:1.25;min-height:32px}
+.atr select{margin-top:6px;width:100%;min-height:40px;border-radius:8px;border:1.5px solid #8A7458;background:#fff;font-weight:700;text-align:center}
+.tals{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.tal{background:#FBF6EA;border:1.5px solid #CDB991;border-radius:12px;padding:8px 10px;font-size:14.5px}
+.tal b{font-family:'Cinzel',serif;font-size:14px}
+.tal .f{color:var(--soft);font-size:12.5px}
+.tal .r{display:flex;gap:4px;margin-top:6px}
+.tal .r button{flex:1;min-height:34px;border-radius:8px;border:1.5px solid #8A7458;background:#fff;font-weight:700}
+.tal .r button[aria-pressed=true]{background:#3B2A1A;color:var(--parch);border-color:#3B2A1A}
+
+/* ---------- juego ---------- */
+#mapa{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:6px max(10px,env(safe-area-inset-left)) 6px max(10px,env(safe-area-inset-right));padding-top:calc(6px + env(safe-area-inset-top));background:linear-gradient(#2B2620,#2B2620ee);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;white-space:nowrap}
+.top .reloj{font-size:14px;color:#CBBFA6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:3px;margin-left:auto;background:var(--wood3);border-radius:10px;padding:3px}
+.tabs button{min-height:38px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:#CBBFA6;font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--parch);color:var(--ink)}
+.icono{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:#2B2620e6;color:var(--parch);display:grid;place-items:center;font:700 18px 'Cinzel',serif;padding:0;flex:none}
+.hud{position:fixed;left:10px;top:calc(60px + env(safe-area-inset-top));z-index:4;max-width:calc(100vw - 80px)}
+.chip{background:#2B2620e6;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:15px}
+.chip b{font-family:'Cinzel',serif}
+.subt{font-size:13px;color:#CBBFA6}
+.zoom{position:fixed;right:10px;top:calc(60px + env(safe-area-inset-top));z-index:4;display:flex;flex-direction:column;gap:6px}
+.flecha{position:fixed;z-index:4;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:#2B2620e6;color:var(--parch);display:grid;place-items:center;padding:0}
+.flecha[disabled]{opacity:.3}
+.flecha span{position:absolute;font:600 11px 'Cinzel',serif;white-space:nowrap;text-shadow:0 1px 2px #000}
+#fN{left:50%;top:calc(150px + env(safe-area-inset-top));transform:translateX(-50%)} #fN span{top:48px}
+#fS{left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%)} #fS span{bottom:48px}
+#fO{left:8px;top:50%;transform:translateY(-50%)} #fO span{left:50px}
+#fE{right:8px;top:50%;transform:translateY(-50%)} #fE span{right:50px}
+.minimapa{display:inline-grid;grid-template-columns:repeat(3,9px);gap:2px;margin-left:6px;vertical-align:middle}
+.minimapa i{width:9px;height:9px;border:1px solid #CBBFA6;border-radius:2px}
+.minimapa i.on{background:#F2C14E;border-color:#F2C14E}
+
+/* barra inferior */
+.abajo{position:fixed;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(#2B2620ee,#2B2620);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right))}
+.estado{font-size:14.5px;color:#E8DBBE;padding:2px 4px 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.estado b{color:#F2C14E}
+.estado .btn{min-height:34px;font-size:14px;padding:0 10px;background:var(--parch);color:var(--ink);border-color:var(--parch)}
+.barra{display:flex;gap:6px}
+.barra button{flex:1;min-height:50px;border-radius:10px;border:1px solid var(--line);background:var(--wood2);color:var(--parch);font-weight:600;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px}
+.barra button svg{width:20px;height:20px}
+.barra button.on{background:var(--parch);color:var(--ink)}
+.barra button .pto{position:absolute;margin:-22px 0 0 26px;background:var(--red);color:#fff;border-radius:10px;font-size:11px;padding:0 5px}
+
+/* tarjeta */
+.card{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(126px + env(safe-area-inset-bottom));z-index:7;width:min(540px,calc(100% - 20px));background:var(--parch);color:var(--ink);border-radius:14px;border:2px solid #3B2A1A;box-shadow:0 8px 24px rgba(0,0,0,.4);padding:12px 14px;display:none;max-height:55vh;overflow:auto}
+.card.show{display:block}
+.card h2{font-size:19px;color:var(--red);padding-right:36px}
+.card p{margin:4px 0}
+.card .meta{color:var(--soft);font-size:14.5px}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.x{position:absolute;right:6px;top:6px;width:40px;height:40px;border:0;background:transparent;color:inherit;font-size:24px;line-height:1}
+
+/* hojas (paneles) */
+.velo{position:fixed;inset:0;z-index:20;background:rgba(15,12,9,.55);display:flex;align-items:flex-end;justify-content:center}
+.hoja{position:relative;width:min(720px,100%);max-height:calc(100% - 40px - env(safe-area-inset-top));background:var(--parch);color:var(--ink);border-radius:18px 18px 0 0;border:2px solid #3B2A1A;border-bottom:0;box-shadow:0 -8px 30px rgba(0,0,0,.4);display:flex;flex-direction:column}
+@media (min-width:760px){.velo{align-items:center}.hoja{border-radius:18px;border-bottom:2px solid #3B2A1A;max-height:88vh}}
+.hoja>header{padding:14px 52px 8px 18px;border-bottom:1px solid #D8C7A2}
+.hoja>header h2{font-size:21px;color:var(--red)}
+.hoja>header p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.hoja .cuerpo{overflow:auto;padding:12px 18px calc(18px + env(safe-area-inset-bottom))}
+.titsec{margin:14px 0 6px;font:700 15px 'Cinzel',serif;color:#5A3A22;letter-spacing:.05em;border-bottom:1px solid #D8C7A2;padding-bottom:3px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.stat{background:#FBF6EA;border:1.5px solid #CDB991;border-radius:12px;padding:8px;text-align:center}
+.stat .v{font:700 24px 'Cinzel',serif;color:var(--ink)}
+.stat .n{font-size:13.5px;color:var(--soft)}
+.barrav{height:8px;border-radius:5px;background:#D8C7A2;overflow:hidden;margin-top:4px}
+.barrav i{display:block;height:100%;background:var(--red)}
+.lista{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:center;gap:10px;background:#FBF6EA;border:1.5px solid #CDB991;border-radius:12px;padding:8px 10px}
+.item .t{flex:1}
+.item .t b{display:block}
+.item .t small{color:var(--soft);font-size:13.5px;display:block;line-height:1.3}
+.item .p{font-weight:700;white-space:nowrap}
+.item .acc{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.item.equip{border-color:#3B2A1A;box-shadow:inset 3px 0 0 var(--gold)}
+.etq{display:inline-block;font-size:12px;padding:0 6px;border-radius:6px;background:#3B2A1A;color:var(--parch);margin-left:4px;vertical-align:middle}
+.etq.oro{background:var(--gold);color:var(--ink)}
+.etq.azul{background:var(--blue)}
+.etq.verde{background:var(--green)}
+.etq.rojo{background:var(--red)}
+.dosc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:520px){.dosc{grid-template-columns:1fr}}
+.registro{display:flex;flex-direction:column;gap:6px;font-size:15px}
+.registro p{margin:0;padding:6px 10px;border-radius:10px;background:#FBF6EA;border-left:4px solid #CDB991}
+.registro p.tirada{border-left-color:var(--blue)}
+.registro p.dm{border-left-color:var(--red);font-style:italic}
+.registro p.combate{border-left-color:#8A2A1A;background:#F6E6DA}
+.registro p.chat{border-left-color:var(--green)}
+.registro time{color:var(--soft);font-size:12.5px;margin-right:6px}
+.chatf{display:flex;gap:6px;margin-top:10px;position:sticky;bottom:0;background:var(--parch);padding-top:6px}
+.chatf input{flex:1;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid #8A7458;background:#FBF6EA}
+canvas.mini-mapa{width:100%;border-radius:12px;border:2px solid #3B2A1A;display:block;background:#93B4BC;touch-action:none}
+.toast{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);z-index:40;background:var(--parch);color:var(--ink);border:2px solid #3B2A1A;border-radius:12px;padding:8px 14px;box-shadow:0 8px 20px rgba(0,0,0,.4);max-width:calc(100% - 24px);font-weight:600}
+.toast.mal{background:#F6DCD5;border-color:var(--red);color:#5A1A0E}
+
+/* panel derecho en pantallas grandes: mapa comprado y registro */
+.dock{display:none}
+@media (min-width:1100px){
+  .dock{display:flex;flex-direction:column;gap:8px;position:fixed;right:10px;top:calc(60px + env(safe-area-inset-top));bottom:130px;width:320px;z-index:4}
+  .dock .caja{background:#2B2620ee;border:1px solid var(--line);border-radius:12px;padding:8px;color:var(--parch)}
+  .dock .caja h3{font-size:13px;color:#CBBFA6;margin-bottom:6px}
+  .dock .reg{flex:1;overflow:auto;font-size:14px}
+  .dock .reg p{margin:0 0 6px;padding:4px 8px;border-left:3px solid var(--line);background:#3A322A;border-radius:6px}
+  .dock .reg p.dm{border-left-color:var(--red);font-style:italic}
+  .dock .reg p.tirada{border-left-color:var(--blue)}
+  .dock .reg p.combate{border-left-color:#C0503A}
+  body.con-dock .zoom{right:340px}
+  body.con-dock #fE{right:338px}
+}
+.tablero{width:100%;aspect-ratio:1;border-radius:12px;border:2px solid #3B2A1A;background:#1E1A16;display:block;touch-action:none}
+.pincel{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.pincel button{min-height:38px;padding:0 10px;border-radius:8px;border:1.5px solid #8A7458;background:#fff}
+.pincel button[aria-pressed=true]{background:#3B2A1A;color:var(--parch)}
+.carga{position:fixed;inset:0;display:grid;place-items:center;z-index:50;background:var(--wood);font:600 18px 'Cinzel',serif;letter-spacing:.06em;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<div class="carga" id="carga">Desplegando el mapa de Antara…</div>
+
+<!-- cuenta -->
+<section class="pantalla" id="pLogin" hidden>
+  <div class="libro">
+    <h1>Antara</h1>
+    <p class="lema">Sistema del Nexo</p>
+    <div class="pestanas" role="tablist"><button type="button" id="tEntrar" aria-pressed="true">Entrar</button><button type="button" id="tCrear" aria-pressed="false">Crear cuenta</button></div>
+    <form id="fLogin" autocomplete="on">
+      <div class="campo"><label for="lUsuario">Usuario</label><input id="lUsuario" name="username" autocomplete="username" autocapitalize="none" required minlength="3" maxlength="24"></div>
+      <div class="campo"><label for="lClave">Contraseña</label><input id="lClave" name="password" type="password" autocomplete="current-password" required minlength="4"></div>
+      <p class="error" id="lError" role="alert"></p>
+      <button class="btn full" id="lBoton" type="submit">Entrar</button>
+      <p class="nota" id="lNota">¿Primera vez? Crea tu cuenta. La primera cuenta que se crea en el servidor es la del DM.</p>
+    </form>
+  </div>
+</section>
+
+<!-- crear viajero -->
+<section class="pantalla" id="pCrear" hidden>
+  <div class="libro ancho">
+    <h1>Tu viajero</h1>
+    <p class="lema">Tu personaje principal en Antara. Empieza en Valdren, la capital del Reino de Livan.</p>
+    <form id="fCrear">
+      <div class="dosc">
+        <div class="campo"><label for="cNombre">Nombre</label><input id="cNombre" required maxlength="40"></div>
+        <div class="campo"><label for="cOficio">Oficio <small>(+2 cuando aplica)</small></label><input id="cOficio" maxlength="30" placeholder="herrera, ladrón, erudito…"></div>
+      </div>
+      <div class="dosc">
+        <div class="campo"><label for="cOrigen">Origen</label><input id="cOrigen" maxlength="60" placeholder="Tu pueblo o civilización"></div>
+        <div class="campo"><label for="cTalOrigen">Talento de tu origen (gratis, rango I)</label><select id="cTalOrigen"></select></div>
+      </div>
+      <div class="titsec">Atributos: reparte +3, +2, +1 y 0</div>
+      <div class="atrs" id="cAtrs"></div>
+      <div class="titsec">Talentos: 3 puntos (cada rango cuesta 1)</div>
+      <p class="nota" id="cPuntos"></p>
+      <div class="tals" id="cTals"></div>
+      <p class="error" id="cError" role="alert"></p>
+      <div class="fila"><button class="btn" type="submit">Crear viajero</button><button class="btn sec" type="button" id="cSalir">Salir de la cuenta</button></div>
+      <p class="nota">Empiezas con espada, gambesón, 3 raciones, 3 antorchas, un odre, una poción de vida menor y 40 esquirlas.</p>
+    </form>
+  </div>
+</section>
+
+<!-- juego -->
+<div id="pJuego" hidden>
+  <header class="top">
+    <h1>Antara</h1>
+    <span class="reloj" id="reloj"></span>
+    <nav class="tabs" id="tabs" aria-label="Escala del mapa" hidden>
+      <button type="button" data-v="region" aria-pressed="false">Región</button>
+      <button type="button" data-v="zona" aria-pressed="true">Zona</button>
+      <button type="button" data-v="local" aria-pressed="false">Local</button>
+    </nav>
+    <button type="button" class="icono" id="bMenu" aria-label="Cuenta" style="margin-left:auto">☰</button>
+  </header>
+  <canvas id="mapa" aria-label="Mapa"></canvas>
+  <div class="hud"><div class="chip"><div id="where"><b>…</b></div><div id="sub" class="subt"></div></div></div>
+  <div class="zoom">
+    <button type="button" class="icono" id="zin" aria-label="Acercar">+</button>
+    <button type="button" class="icono" id="zout" aria-label="Alejar">−</button>
+    <button type="button" class="icono" id="zyo" aria-label="Centrar en mi ficha" title="Centrar">◎</button>
+  </div>
+  <button type="button" class="flecha" id="fN" aria-label="Mapa de arriba" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 15l6-6 6 6"/></svg><span></span></button>
+  <button type="button" class="flecha" id="fS" aria-label="Mapa de abajo" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg><span></span></button>
+  <button type="button" class="flecha" id="fO" aria-label="Mapa de la izquierda" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 6l-6 6 6 6"/></svg><span></span></button>
+  <button type="button" class="flecha" id="fE" aria-label="Mapa de la derecha" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg><span></span></button>
+  <aside class="dock" id="dock"><div class="caja" id="dockMapa" hidden><h3>TU MAPA</h3><canvas class="mini-mapa" id="dockCanvas" width="600" height="400"></canvas></div><div class="caja reg" id="dockReg"></div></aside>
+  <section class="card" id="card" aria-live="polite"><button type="button" class="x" id="cardx" aria-label="Cerrar">×</button><h2 id="ct"></h2><p class="meta" id="cm"></p><div id="cd"></div><div class="fila" id="cb"></div></section>
+  <footer class="abajo">
+    <div class="estado" id="estado"></div>
+    <nav class="barra" id="barra"></nav>
+  </footer>
+</div>
+<div id="capa"></div>
+
+<script src="Nexo/mundo.js"></script>
+<script src="Nexo/dados.js"></script>
+<script src="Nexo/reglas.js"></script>
+<script src="Nexo/objetos.js"></script>
+<script src="render.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "antara-nexo",
+  "version": "1.0.0",
+  "description": "Antara · Sistema del Nexo: partidas de rol por turnos en línea, con DM",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

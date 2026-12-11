@@ -1,0 +1,18 @@
+# Servicio para que Antara arranque solo al prender la computadora.
+# 1) Cambia TU_USUARIO y la ruta de WorkingDirectory.
+# 2) sudo cp antara.service /etc/systemd/system/
+# 3) sudo systemctl daemon-reload && sudo systemctl enable --now antara
+[Unit]
+Description=Antara - Sistema del Nexo
+After=network.target
+
+[Service]
+Type=simple
+User=TU_USUARIO
+WorkingDirectory=/home/TU_USUARIO/antara-nexo
+ExecStart=/usr/bin/node server.js
+Environment=PORT=3000
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

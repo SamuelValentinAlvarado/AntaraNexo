@@ -1,0 +1,41 @@
+[
+  {
+    "id": "grieta",
+    "nombre": "La Grieta del Bastión Olvidado",
+    "lugar": "Grieta de Durgrim",
+    "rango": 1,
+    "dificultad": "normal",
+    "repetible": true,
+    "nivelAvatar": 1,
+    "jugadores": "1 a 6",
+    "mundo": "El Bastión de Durgrim, una fortaleza enana olvidada bajo la Cordillera de Hrimvald",
+    "desc": "Mientras exploraban la montaña, el hielo se abrió bajo sus pies y cayeron por una grieta. Es imposible volver a subir: la única salida es atravesar el bastión.",
+    "objetivo": "Encontrar la salida: el elevador rúnico de la sala 8, que sale por la losa del martillo en llamas."
+  },
+  {
+    "id": "erebo",
+    "nombre": "Estación Érebo",
+    "lugar": "Círculo de los Siete",
+    "rango": 2,
+    "dificultad": "normal",
+    "repetible": true,
+    "nivelAvatar": 10,
+    "jugadores": "1 a 6",
+    "mundo": "Una estación minera abandonada en órbita de un planeta muerto",
+    "desc": "Ejemplo del manual. Clases propias: marine, ingeniera, médico y piloto. Recurso especial: oxígeno (10 unidades, baja 1 por hora o por herida). La magia no funciona, solo la tecnología.",
+    "objetivo": "Reactivar el faro y escapar. Secundarios: rescatar a la científica y recuperar el núcleo de datos."
+  },
+  {
+    "id": "raiz",
+    "nombre": "Portal de la Raíz del Árbol",
+    "lugar": "Raíz del Árbol",
+    "rango": 6,
+    "dificultad": "normal",
+    "repetible": true,
+    "nivelAvatar": 1,
+    "sellado": true,
+    "llave": "su llave (el DM decide cuál)",
+    "mundo": "La región de los dioses",
+    "desc": "No es una epopeya: lleva a la región de los dioses, donde se puede rescatar a un muerto. Está sellado."
+  }
+]

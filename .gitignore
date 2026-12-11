@@ -1,0 +1,21 @@
+# Dependencias (se instalan con npm install)
+node_modules/
+
+# Datos de partida: cuentas, sesiones, partida y personajes (no se suben)
+database/cuentas.json
+database/sesiones.json
+database/partida.json
+database/personajes/*
+!database/personajes/.gitkeep
+database/*.bak
+database/**/*.tmp
+
+# Registros y respaldos locales
+servidor.log
+*.log
+respaldos/
+
+# Sistema
+.DS_Store
+Thumbs.db
+.env
