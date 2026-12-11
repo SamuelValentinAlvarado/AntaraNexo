@@ -2,6 +2,8 @@
 
 Partidas de rol por turnos en línea para el mundo de Antara, con un DM. Se juega desde el navegador, en celular o computadora. La primera región es el Reino de Livan, y la capital es Valdren.
 
+Nota: Aun no esta completo, y hay muchos errores.
+
 ## 0. Instalar y jugar en Windows
 
 1. Instala Node.js y cloudflared una sola vez (en PowerShell):
